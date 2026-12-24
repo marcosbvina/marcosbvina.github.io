@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a1526">
+<title>Conferir avaliação</title>
+<link rel="icon" href="imagens/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="estilo.css?v=1">
+<style>
+main{max-width:860px;margin:auto;padding:clamp(48px,10vh,110px) var(--lado)}
+h1{font-size:clamp(40px,6vw,76px)}
+#avaliar{display:block;margin-top:30px}#avaliar[hidden]{display:none}
+.notas{color:var(--luz);font-size:34px;letter-spacing:.1em;line-height:1}
+.botoes{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}#avaliar .botoes .botao{margin:0;padding-inline:22px}
+#estado{margin-top:30px;scroll-margin:24px;max-width:44ch;color:var(--marfim);font-size:19px}
+</style>
+<script defer src="conteudo.js"></script>
+</head>
+<body>
+<!-- Página só do Marcos. O link do e-mail traz o código da avaliação depois do #; sem ele, nada abre -->
+<main>
+  <h1>Mostrar no site?</h1>
+  <form id="avaliar" class="pronta" hidden><div>
+    <div class="notas" role="img"></div>
+    <label>O que a pessoa escreveu<textarea name="texto" rows="2" maxlength="240" required></textarea></label>
+    <label>Nome e o que ela faz<input name="nome" maxlength="40" autocomplete="off" required></label>
+    <small>É alguém que você atendeu? Nota baixa também entra. Corte sobrenome, nome de empresa, telefone e valor cobrado; o resto fica como a pessoa escreveu.</small>
+    <div class="botoes"><button class="botao" value="no site">Mostrar no site</button><button class="botao leve" value="fora" formnovalidate>Não mostrar</button></div>
+  </div></form>
+  <p id="estado" role="status">Abrindo a avaliação…</p>
+</main>
+<script type="module">
+const {avaliacoes: servico} = CONTEUDO.perfil, id = location.hash.slice(1), form = document.querySelector('#avaliar'), notas = document.querySelector('.notas');
+const estado = document.querySelector('#estado'), diz = texto => { estado.textContent = texto; if (!form.hidden) estado.scrollIntoView({block: 'nearest'}) };
+const SITUACAO = {esperando: 'Ainda não aparece no site.', 'no site': 'Está no site.', fora: 'Está fora do site.'}, SEM_REDE = 'Não consegui falar com a planilha. Confira a internet e tente de novo.';
+const pede = async (endereco, opcoes) => (await fetch(endereco, {credentials: 'omit', ...opcoes})).json();
+
+if (!id) diz('Abra esta página pelo link que chega no seu e-mail.');
+else try {
+  const x = await pede(`${servico}?id=${encodeURIComponent(id)}`);
+  diz(x ? SITUACAO[x.situacao] : 'Essa avaliação não está mais na planilha.');
+  if (x) {
+    notas.textContent = '★'.repeat(x.nota) + '☆'.repeat(5 - x.nota); notas.setAttribute('aria-label', `Nota ${x.nota} de 5`);
+    form.texto.value = x.texto; form.nome.value = x.nome; form.hidden = false;
+  }
+} catch { diz(SEM_REDE) }
+
+form.addEventListener('submit', async e => {
+  e.preventDefault(); const situacao = e.submitter.value; diz('Guardando…');
+  try {
+    const r = await pede(servico, {method: 'POST', body: JSON.stringify({id, situacao, texto: form.texto.value, nome: form.nome.value})});
+    diz(r.ok ? `Pronto. ${SITUACAO[situacao]}` : r.trecho ? `Ainda não mostrei: tem “${r.trecho}”, que não pode aparecer no site. Corte e toque de novo.` : 'Não deu certo. Confira o texto e tente de novo.');
+  } catch { diz(SEM_REDE) }
+});
+</script>
+</body>
+</html>
