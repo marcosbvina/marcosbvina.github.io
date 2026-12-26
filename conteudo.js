@@ -23,10 +23,10 @@ window.CONTEUDO = {
 
   // do mais antigo para o mais novo: marco novo entra no fim
   trajetoria: [
-    {quando: '2026', titulo: 'Entrada em Ciências Contábeis', texto: 'Começo da graduação no Centro Universitário Augusto Motta, a UNISUAM.'},
-    {quando: '1º período', titulo: 'Média 9,1 e o projeto Formaliza', texto: 'Aprovado em todas as disciplinas do módulo de Empreendedorismo e Sustentabilidade, com 325 horas.'},
-    {quando: 'Estágio', titulo: 'Rotina fiscal de verdade', texto: 'Estagiário fiscal e contábil, na área em que quero me especializar.'},
-    {quando: '2º período', titulo: 'Média 9,5 e a liderança do projeto CALEX', texto: 'Módulo de Ambiente Corporativo e Estrutura Organizacional.'}
+    {quando: 'Março de 2026', titulo: 'Entrada em Ciências Contábeis', texto: 'Começo da graduação no Centro Universitário Augusto Motta, a UNISUAM.'},
+    {quando: '1º período', titulo: 'O projeto Formaliza', texto: 'Aprovado em todas as disciplinas do módulo de Empreendedorismo e Sustentabilidade, com 325 horas.'},
+    {quando: 'Setembro de 2026', titulo: 'Começo do estágio: rotina fiscal de verdade', texto: 'Estagiário fiscal e contábil, na área em que quero me especializar.'},
+    {quando: '2º período', titulo: 'A liderança do projeto CALEX', texto: 'Módulo de Ambiente Corporativo e Estrutura Organizacional.'}
   ],
 
   // horasTotais é o total registrado na faculdade; a lista mostra só as principais
