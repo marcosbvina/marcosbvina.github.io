@@ -56,6 +56,12 @@ p{color:var(--claro)}
 .nome h1 span:nth-child(1) i{animation-delay:.6s,1.5s}.nome h1 span:nth-child(2) i{animation-delay:.74s,1.7s}
 .nome p{max-width:35ch;margin:28px 0 32px;font-size:clamp(17px,1.4vw,21px);line-height:1.5;animation:surge 1.3s 1.4s both}
 .nome .botao{animation:surge 1.3s 1.65s both}
+/* a nota de quem já foi atendido, ao lado do botão: só aparece quando há avaliação no site. A margem negativa deixa a altura por conta do botão: nada pula quando a lista chega */
+.chama{display:flex;align-items:center}
+.media:not([hidden]){display:grid;grid-template-columns:auto 1fr;gap:0 7px;align-items:center;margin:-6px 0 -6px 18px;white-space:nowrap;font-size:14px;line-height:1.2;color:var(--claro);animation:surge 1.3s both}
+.media svg{width:18px;height:18px;overflow:visible;filter:drop-shadow(0 0 5px var(--luz)) drop-shadow(0 0 14px var(--luz))}
+.media b{color:var(--marfim);font-size:21px;font-stretch:112%;font-weight:450;line-height:1.1}
+.media span{grid-column:1/-1;border-bottom:1px solid rgba(180,205,240,.45)}
 @keyframes revela{from{clip-path:inset(100% -300px 0 -300px)}to{clip-path:inset(0 -300px 0 -300px)}}
 @keyframes varre{from{translate:0 100%}}
 @keyframes abre{from{transform:scaleX(0)}}
@@ -70,7 +76,7 @@ p{color:var(--claro)}
 
 /* papelada: a folha cobre a mesa, a sala escurece e a luz confere documento por documento */
 #servicos{height:calc(640*var(--vh));z-index:2}
-.beira{position:absolute;left:8%;right:8%;top:-150px;height:150px;background:radial-gradient(50% 100% at 50% 100%,color-mix(in srgb,var(--luz) 30%,transparent),transparent)}
+.beira{pointer-events:none;position:absolute;left:8%;right:8%;top:-150px;height:150px;background:radial-gradient(50% 100% at 50% 100%,color-mix(in srgb,var(--luz) 30%,transparent),transparent)}
 .dia{will-change:opacity;position:absolute;inset:0 var(--moldura) -80px;border-radius:var(--canto);background:var(--marfim)}
 .piso{will-change:opacity;position:absolute;left:70%;top:calc(56*var(--vh));width:min(110vw,1180px);height:min(84*var(--vh),760px);translate:-50% -50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--luz) 40%,transparent),color-mix(in srgb,var(--luz) 10%,transparent) 52%,transparent);opacity:0}
 .falas{position:absolute;left:var(--lado);top:0;height:calc(100*var(--vh));width:min(44vw,660px);z-index:3}

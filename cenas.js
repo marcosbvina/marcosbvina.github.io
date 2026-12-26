@@ -34,8 +34,10 @@ const mostra = lista => {
   $('.ditas ul').append(...lista.map(x => {
     const nota = cria('div', 'nota'); nota.innerHTML = cinco('i'); nota.setAttribute('role', 'img'); nota.setAttribute('aria-label', `Nota ${x.nota} de 5`);
     new IntersectionObserver(([v], olho) => { if (v.isIntersecting) { acende(nota, x.nota); olho.disconnect() } }, {threshold: 1}).observe(nota);
-    return cria('li', '', nota, cria('p', '', junta(x.texto)), cria('cite', '', junta(x.nome), cria('span', '', x.quando && mes.format(new Date(x.quando)))));
+    return cria('li', '', nota, cria('p', '', junta(x.texto)), cria('cite', '', junta(x.nome), cria('span', '', +new Date(x.quando) ? mes.format(new Date(x.quando)) : '')));
   }));
+  const media = $('.media');                           // shortcut: conta só as que a página mostra, até 8; quando houver "ver todas", o programa manda o total
+  $('b', media).textContent = (lista.reduce((s, x) => s + +x.nota, 0) / lista.length).toFixed(1).replace('.', ','); $('span', media).textContent = lista.length + (lista.length > 1 ? ' avaliações' : ' avaliação'); media.hidden = false;
   const y = scrollY, antes = avaliar.getBoundingClientRect().top, noFim = document.documentElement.scrollHeight - innerHeight - y < 5; $('.ditas').hidden = false;
   if (antes < innerHeight / 2) {                       // quem já está no convite, ou depois dele, continua vendo o que via
     scrollBy({top: avaliar.getBoundingClientRect().top - antes, behavior: 'instant'}); delete atual.pos;
