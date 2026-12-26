@@ -87,12 +87,13 @@ const S = {mesa: $('.mesa'), hero: $('.hero'), serv: $('#servicos'), traj: $('#t
 
 // ---------- a tela: medida ao abrir e mantida ----------
 // O navegador de dentro do Instagram muda a altura da janela no meio da leitura (a barra some, o teclado abre). Página que usa vh ou svh se refaz a cada
-// mudança e joga a pessoa para outra parte. Aqui a medida vale do primeiro toque em diante, até o celular girar.
+// mudança e joga a pessoa para outra parte. Aqui a medida vale do primeiro toque em diante, até o celular girar; aí refaz devolve a pessoa à parte em que estava.
 const raiz = document.documentElement, regua = cria('i', 'regua', 'x'), mede = altura => { regua.style.height = altura; return regua.getBoundingClientRect().height }; document.body.append(regua);
 let livre = true, largura = 0, vista = 0, alto = 0, sobraHero = 0;   // vista: altura em que o conteúdo tem de caber. alto: a maior janela até agora, para o fundo cobrir tudo
 addEventListener('touchstart', () => livre = false, {passive: true});
-function medirTela(){
-  if (raiz.clientWidth !== largura) livre = true;
+function medirTela(){                                 // devolve se o tamanho mudou
+  const antes = largura + 'x' + vista;
+  if (raiz.clientWidth !== largura || innerHeight > vista * 1.4) livre = true;   // girou, ou a medida foi feita com o teclado aberto e ele fechou
   const poe = (nome, valor) => raiz.style.setProperty(nome, valor), letra = mede('auto') / 100, cheia = mede('100vh');
   alto = livre ? cheia : Math.max(alto, cheia); poe('--alto', alto + 'px');
   if (livre) {
@@ -102,14 +103,16 @@ function medirTela(){
     raiz.classList.toggle('baixa', vista <= (largura <= 820 ? 760 : 540));
   }
   sobraHero = Math.max(0, S.hero.offsetHeight - vista); S.hero.style.setProperty('--st', -sobraHero + 'px'); S.mesa.style.height = sobraHero ? `calc(200*var(--vh) + ${sobraHero}px)` : '';   // se a abertura passar da tela, rola essa sobra antes de prender
+  return antes !== largura + 'x' + vista;
 }
 const escala = () => estreito() ? Math.min(innerWidth / 640, vista / 1250) : Math.min(innerWidth / 1500, vista / 860);   // tamanho dos papéis
 
 // quanto da cena já passou; ini e fim são telas de folga em que a cena só é revelada ou coberta
 const fase = (el, ini = 0, fim = 0) => { const r = el.getBoundingClientRect(), v = vista; return lim((-r.top - ini * v) / (r.height - v * (1 + ini + fim))) };
-const alvo = {}, atual = {};
+const alvo = {}, atual = {}, partes = $$('main > *'); let lugar;   // lugar: a parte que está no alto da tela e quanto dela já passou
 function medir(){
-  const v = vista, m = estreito();
+  const v = vista, m = estreito(), parte = partes.filter(x => x.getBoundingClientRect().top <= 1).pop() || partes[0], q = parte.getBoundingClientRect();
+  lugar = {parte, passou: -q.top / q.height};
   alvo.hero = lim((scrollY - sobraHero) / v);
   alvo.papel = fase(S.serv);
   const t = S.traj.getBoundingClientRect();
@@ -313,5 +316,8 @@ function quadro(agora){                                // segue a rolagem com um
 // teclado e leitor de tela: focar o botão do fim dos serviços antes de ele aparecer leva a rolagem até lá
 document.addEventListener('focusin', e => { if (e.target.closest('.fala:not(.on)')) scrollTo({top: S.serv.getBoundingClientRect().top + scrollY + (S.serv.offsetHeight - innerHeight) * .97, behavior: 'instant'}) });
 const acorda = () => { if (!rodando) { rodando = true; antes = performance.now(); requestAnimationFrame(quadro) } };
-const refaz = () => { medirTela(); altura = $('.retrato').offsetHeight; onde(); pintado = {}; acorda() };
+const refaz = () => {
+  if (medirTela() && lugar) { const r = lugar.parte.getBoundingClientRect(); scrollBy({top: r.top + lugar.passou * r.height, behavior: 'instant'}); delete atual.pos }   // girou: a pessoa continua na mesma parte
+  altura = $('.retrato').offsetHeight; onde(); pintado = {}; acorda();
+};
 addEventListener('scroll', acorda, {passive: true}); addEventListener('resize', refaz); addEventListener('load', refaz); document.addEventListener('visibilitychange', acorda); document.fonts.ready.then(() => { refaz(); document.documentElement.style.overflowAnchor = 'auto' }); refaz();

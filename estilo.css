@@ -322,7 +322,7 @@ cite{display:block;font-style:normal;font-size:17px;font-stretch:100%;line-heigh
   .nome p{margin:calc(2*var(--vh)) 0 calc(3.5*var(--vh));font-size:14.5px;line-height:1.4}
   .falas{top:50px;height:calc(100*var(--vh) - 50px)}.fala h2{font-size:min(4.7vw,9*var(--vh))}
   .fala p{margin-top:10px;font-size:14.5px;line-height:1.45}.fala .botao{margin-top:14px}
-  #trajetoria h2{top:68px;font-size:30px}
+  #trajetoria h2{top:calc(68px/var(--k));font-size:30px}.marco>*{zoom:var(--l)}
   .marco{padding-top:calc(50*var(--vh) + 22px)}.marco h3{font-size:20px}.marco p{margin-top:6px;font-size:14px;line-height:1.4}
   .modelo .preso{padding-block:66px calc(10px + var(--alto) - 100*var(--vh));gap:8px}.modelo h2{font-size:24px}
   .quadro{gap:6px}
