@@ -2,25 +2,30 @@
 /* a cor do brilho: --luz acende, --clara é o miolo da luz, --funda pinta superfícies */
 :root{--luz:#3b8cff;--clara:#d3e7ff;--funda:#1546c8;
   --marinho:#0a1526;--marfim:#f3efe6;--texto:#0f1b2d;--suave:#5b6779;--claro:#b7c4d8;
-  --lado:clamp(22px,6vw,104px);--moldura:clamp(7px,1.1vw,20px);--canto:clamp(26px,2.9vw,52px);--sai:cubic-bezier(.16,1,.3,1)}
+  --vh:1svh;--alto:100vh;--p:1;--k:1;--l:1; /* a tela. Quem escreve é cenas.js (medirTela): 1/100 da altura, a altura que cobre tudo, e quanto encolher em celular pequeno ou com a letra do aparelho aumentada */
+  --lado:clamp(22px*var(--p),6vw,104px);--moldura:clamp(7px,1.1vw,20px);--canto:clamp(26px,2.9vw,52px);--sai:cubic-bezier(.16,1,.3,1)}
 *{box-sizing:border-box;margin:0;padding:0}
-html{background:var(--marinho);overflow-anchor:none} /* cenas.js liga de volta quando a página está montada: antes disso, o navegador se perderia ao devolver a posição de quem recarregou */
+html{background:var(--marinho);overscroll-behavior-y:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-anchor:none} /* cenas.js liga de volta quando a página está montada: antes disso, o navegador se perderia ao devolver a posição de quem recarregou */
 body{font-family:"Mona Sans",system-ui,sans-serif;color:var(--marfim);font-size:18px;line-height:1.6;-webkit-font-smoothing:antialiased}
-#campo{visibility:hidden;position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#campo{visibility:hidden;position:fixed;inset:0 0 auto;width:100%;height:var(--alto);z-index:0;pointer-events:none}
 main{position:relative;z-index:1}
 a{color:inherit;text-decoration:none}
 a:focus-visible,button:focus-visible{outline:3px solid var(--luz);outline-offset:4px}
 h1,h2{font-stretch:115%;font-weight:370;letter-spacing:-.038em;line-height:1.02;text-wrap:balance}
-h2{font-size:clamp(38px,5.4vw,96px)}
+h2{font-size:clamp(min(38px,10.6vw),5.4vw,96px)}
+.regua{position:fixed;top:0;visibility:hidden;font-size:100px;line-height:1} /* cenas.js mede a tela e a letra com ela */
+/* a letra do aparelho pode crescer onde o texto corre livre. Título e cena presa têm lugar contado e ficam do tamanho do desenho */
+h2,.folha b,.folha small,.capa b{zoom:var(--k)}
+.topo>*,.nome>*,.fala>*,.modelo header>*,.bloco>*,blockquote,.verpost{zoom:var(--l)}
 p{color:var(--claro)}
 .botao{display:inline-block;padding:18px 30px;border-radius:99px;background:var(--marfim);color:#081222;font-weight:600;font-size:17px;line-height:1.3;box-shadow:0 0 0 1px #fff inset,0 10px 70px -6px var(--luz),0 0 26px -6px var(--luz);transition:background .35s,box-shadow .35s}
 .botao:hover{background:var(--luz);box-shadow:0 0 0 1px var(--clara) inset,0 10px 90px 0 var(--luz)}
 
 /* barra do topo: vidro desfocado, claro sobre o papel e escuro sobre a noite */
-.topo{position:fixed;z-index:20;top:14px;left:50%;translate:-50% 0;width:min(100% - 2*var(--moldura) - 14px,1320px);display:flex;align-items:center;justify-content:space-between;padding:8px 8px 8px 26px;border-radius:99px;
+.topo{position:fixed;z-index:20;top:14px;left:0;right:0;margin-inline:auto;width:min(100% - 2*var(--moldura) - 14px,1320px);display:flex;align-items:center;justify-content:space-between;padding:8px 8px 8px 26px;border-radius:99px;
   background:color-mix(in srgb,var(--marinho) 38%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.7);backdrop-filter:blur(20px) saturate(1.7);
   border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 20px 50px -28px #000;transition:background .5s,color .5s,border-color .5s,box-shadow .5s}
-.topo b{font-weight:550;font-size:17px;letter-spacing:-.01em}
+.topo b{white-space:nowrap;font-weight:550;font-size:17px;letter-spacing:-.01em}
 .topo nav{display:flex;gap:clamp(16px,2.2vw,30px);align-items:center;font-size:15.5px}
 .topo nav a:not(.ct){opacity:.82;transition:opacity .2s}.topo nav a:not(.ct):hover{opacity:1}
 .topo .ct{padding:11px 22px;border-radius:99px;background:var(--marfim);color:var(--texto);font-weight:600;transition:background .5s,color .5s}
@@ -32,19 +37,19 @@ p{color:var(--claro)}
 .papel p{color:var(--suave)}
 
 /* abertura: a luz sobe, revela o retrato e fica acesa atrás dele */
-.mesa{height:200vh;height:200lvh;margin-bottom:-100vh;margin-bottom:-100lvh;position:relative;z-index:1}
-.hero{position:sticky;top:var(--st,0px);height:100svh;min-height:600px;overflow:hidden;transform-origin:50% 40%}
-.retrato{--w:min(42vw,calc((100svh - 112px)*.8),820px);position:absolute;right:calc(var(--lado) + 1vw);bottom:0;width:var(--w);height:calc(var(--w)/.8)}
+.mesa{height:calc(200*var(--vh));margin-bottom:calc(-100*var(--vh));position:relative;z-index:1}
+.hero{position:sticky;top:var(--st,0px);height:calc(100*var(--vh));min-height:600px;overflow:hidden;transform-origin:50% 40%}
+.retrato{--w:min(42vw,(100*var(--vh) - 112px)*.8,820px);position:absolute;right:calc(var(--lado) + 1vw);bottom:0;width:var(--w);height:calc(var(--w)/.8)}
 .clarao{position:absolute;left:50%;top:0;width:250%;will-change:transform;aspect-ratio:1.3;translate:-50% -50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--luz) 34%,transparent),color-mix(in srgb,var(--luz) 9%,transparent) 50%,transparent);animation:acende 1.6s 1.4s both}
 .facho{position:absolute;left:-22%;right:-22%;top:0;height:100%;will-change:transform;background:radial-gradient(39% 76% at 50% 0,color-mix(in srgb,var(--luz) 84%,transparent),color-mix(in srgb,var(--funda) 74%,transparent) 44%,transparent)}
 .facho,.corpo{clip-path:inset(0 -300px);animation:revela 1.7s .4s cubic-bezier(.62,0,.2,1) both}
 .tubo{position:absolute;inset:0;will-change:transform;animation:varre 1.7s .4s cubic-bezier(.62,0,.2,1) both}
 .tubo i{position:absolute;left:-7%;right:-7%;top:-1px;height:2px;background:linear-gradient(90deg,transparent,#fff 14% 86%,transparent);filter:drop-shadow(0 0 5px var(--clara)) drop-shadow(0 0 18px var(--luz)) drop-shadow(0 0 40px var(--luz));animation:abre .7s .05s var(--sai) both}
 .corpo{position:absolute;inset:0}
-.pessoa{position:absolute;left:50%;top:0;height:128%;aspect-ratio:740/1040;translate:-50% 0;-webkit-mask:linear-gradient(#000 58%,transparent 79%);mask:linear-gradient(#000 58%,transparent 79%)}
+.pessoa{position:absolute;left:50%;top:0;height:128%;aspect-ratio:740/1040;transform:translateX(-50%);-webkit-mask:linear-gradient(#000 58%,transparent 79%);mask:linear-gradient(#000 58%,transparent 79%)}
 .pessoa img{display:block;width:100%;height:100%}
 .contorno{position:absolute;inset:0;background:linear-gradient(var(--clara),var(--luz) 45%,transparent 88%);-webkit-mask:url(imagens/contorno.webp) 0 0/100% 100%;mask:url(imagens/contorno.webp) 0 0/100% 100%;animation:surge .9s 1.7s both}
-.nome{position:absolute;left:var(--lado);bottom:clamp(44px,9vh,96px);max-width:48vw}
+.nome{position:absolute;left:var(--lado);bottom:clamp(44px,9*var(--vh),96px);max-width:48vw}
 .nome h1{font-size:clamp(56px,9.7vw,196px);font-stretch:118%;font-weight:350;line-height:.94;letter-spacing:-.055em}
 .nome h1 span{display:block;overflow:hidden;padding:.02em .06em .1em 0;margin-bottom:-.08em}
 .nome h1 i{display:block;width:max-content;padding-right:.05em;font-style:normal;color:transparent;background:linear-gradient(105deg,var(--marfim) 44%,var(--clara) 47.5%,var(--luz) 50%,var(--clara) 52.5%,var(--marfim) 56%) 100% 0/330% 100%;-webkit-background-clip:text;background-clip:text;animation:sobe 1.4s var(--sai) both,lustro 1.9s cubic-bezier(.45,0,.25,1) both}
@@ -59,16 +64,16 @@ p{color:var(--claro)}
 @keyframes lustro{to{background-position:0 0}}
 @keyframes surge{from{opacity:0}}
 
-/* cenas presas à rolagem (lvh cobre a tela mesmo quando a barra do navegador some no celular) */
+/* cenas presas à rolagem. O fundo cobre a tela inteira (--alto); o conteúdo fica nos primeiros 100*--vh, que aparecem mesmo com a barra do navegador à mostra */
 .cena{position:relative;z-index:1}
-.preso{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden}
+.preso{position:sticky;top:0;height:var(--alto);overflow:hidden}
 
 /* papelada: a folha cobre a mesa, a sala escurece e a luz confere documento por documento */
-#servicos{height:640vh;z-index:2}
+#servicos{height:calc(640*var(--vh));z-index:2}
 .beira{position:absolute;left:8%;right:8%;top:-150px;height:150px;background:radial-gradient(50% 100% at 50% 100%,color-mix(in srgb,var(--luz) 30%,transparent),transparent)}
 .dia{will-change:opacity;position:absolute;inset:0 var(--moldura) -80px;border-radius:var(--canto);background:var(--marfim)}
-.piso{will-change:opacity;position:absolute;left:70%;top:56%;width:min(110vw,1180px);height:min(84svh,760px);translate:-50% -50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--luz) 40%,transparent),color-mix(in srgb,var(--luz) 10%,transparent) 52%,transparent);opacity:0}
-.falas{position:absolute;left:var(--lado);top:0;bottom:0;width:min(44vw,660px);z-index:3}
+.piso{will-change:opacity;position:absolute;left:70%;top:calc(56*var(--vh));width:min(110vw,1180px);height:min(84*var(--vh),760px);translate:-50% -50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--luz) 40%,transparent),color-mix(in srgb,var(--luz) 10%,transparent) 52%,transparent);opacity:0}
+.falas{position:absolute;left:var(--lado);top:0;height:calc(100*var(--vh));width:min(44vw,660px);z-index:3}
 .fala{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;pointer-events:none}
 .fala h2{font-size:clamp(38px,4.7vw,84px)}
 .fala h2{opacity:0;transition:opacity 0s .45s}
@@ -82,7 +87,7 @@ p{color:var(--claro)}
 .fala.on h2 i{translate:0 0;transition:translate 1s var(--sai) calc(.14s + var(--i)*60ms)}
 .fala.on p,.fala.on .botao{opacity:1;transition:opacity .9s .42s}
 .fala:first-child{color:var(--texto)}.fala:first-child p{color:var(--suave)}
-.palco{position:absolute;left:70%;top:54%;width:0;height:0;perspective:1800px}
+.palco{position:absolute;left:70%;top:calc(54*var(--vh));width:0;height:0;perspective:1800px}
 .mundo{position:absolute;transform-style:preserve-3d;transform:scale(var(--esc,1))}
 .folha{position:absolute;width:300px;height:400px;left:-150px;top:-200px;border-radius:6px;background:#fff;padding:26px 24px;color:var(--texto);box-shadow:0 22px 50px -22px rgba(15,27,45,.45);will-change:transform}
 .folha b{display:block;font-size:20px;line-height:1.15;font-weight:550;letter-spacing:-.02em}
@@ -108,16 +113,16 @@ p{color:var(--claro)}
 .capa i{position:absolute;inset:0;border-radius:inherit;backface-visibility:hidden;background:linear-gradient(112deg,transparent 42%,rgba(255,255,255,.5) 50%,rgba(255,255,255,.1) 53%,transparent 60%) calc(100% - var(--s,0)*100%) 0/320% 100%}
 
 /* trajetória: atrás da luz tudo fica em linha, à frente ainda é poeira */
-#trajetoria{height:calc(200vh + var(--n)*80vh)}
-#trajetoria h2{position:absolute;left:var(--lado);top:clamp(104px,16vh,170px);z-index:1}
-.trilho{position:absolute;left:0;top:0;height:100%;display:flex;padding-left:var(--lado);will-change:transform}
+#trajetoria{height:calc((200 + var(--n)*80)*var(--vh))}
+#trajetoria h2{position:absolute;left:var(--lado);top:clamp(104px,16*var(--vh),170px);z-index:1}
+.trilho{position:absolute;left:0;top:0;height:calc(100*var(--vh));display:flex;padding-left:var(--lado);will-change:transform}
 .fio{position:absolute;left:var(--lado);right:0;top:50%;height:1px;background:rgba(160,190,230,.16)}
 .fio i{position:absolute;inset:-.5px 0;background:var(--luz);transform-origin:left;transform:scaleX(0);box-shadow:0 0 14px 1px var(--luz)}
 .ponta{will-change:transform;position:absolute;left:0;top:50%;width:0;height:0}
 .ponta::before{content:"";position:absolute;width:900px;height:560px;left:-450px;top:-280px;background:radial-gradient(closest-side,color-mix(in srgb,var(--luz) 32%,transparent),color-mix(in srgb,var(--luz) 8%,transparent) 52%,transparent)}
 .ponta::after{content:"";position:absolute;width:9px;height:9px;left:-4.5px;top:-4.5px;border-radius:50%;background:#fff;box-shadow:0 0 9px 3px var(--clara),0 0 34px 11px var(--luz)}
-.marco{position:relative;width:min(58vw,820px);padding-top:calc(50vh + 52px);padding-top:calc(50lvh + 52px);flex:none;padding-right:8vw}
-.marco::before{content:"";position:absolute;left:0;top:calc(50vh - 6.5px);top:calc(50lvh - 6.5px);width:13px;height:13px;border-radius:50%;background:var(--marinho);border:1px solid #6b81a3;transition:background .4s,border-color .4s,box-shadow .7s,transform .7s var(--sai)}
+.marco{position:relative;width:min(58vw,820px);padding-top:calc(50*var(--vh) + 52px);flex:none;padding-right:8vw}
+.marco::before{content:"";position:absolute;left:0;top:calc(50*var(--vh) - 6.5px);width:13px;height:13px;border-radius:50%;background:var(--marinho);border:1px solid #6b81a3;transition:background .4s,border-color .4s,box-shadow .7s,transform .7s var(--sai)}
 .marco.ok::before{background:#fff;border-color:var(--clara);transform:scale(1.2);box-shadow:0 0 0 7px color-mix(in srgb,var(--luz) 20%,transparent),0 0 32px 6px var(--luz)}
 .marco h3{font-size:clamp(26px,2.8vw,46px);font-stretch:110%;font-weight:400;line-height:1.12;letter-spacing:-.022em;opacity:.26;transition:opacity .8s;text-wrap:balance}
 .marco p{margin-top:14px;max-width:40ch;opacity:.26;transition:opacity .8s .1s}
@@ -133,13 +138,13 @@ p{color:var(--claro)}
 figcaption{font-size:15px;margin-top:16px;color:var(--suave)}
 
 /* Formaliza: a ideia, o modelo de negócio e a avaliação do professor */
-.ideia{margin-top:-100vh;margin-top:-100lvh;padding:clamp(120px,20vh,210px) calc(var(--lado) - var(--moldura)) clamp(80px,13vh,140px)}
-.ideia header{display:grid;grid-template-columns:1.15fr 1fr;gap:6vw;align-items:end;margin-bottom:clamp(48px,9vh,96px)}
+.ideia{margin-top:calc(-100*var(--vh));padding:clamp(120px,20*var(--vh),210px) calc(var(--lado) - var(--moldura)) clamp(80px,13*var(--vh),140px)}
+.ideia header{display:grid;grid-template-columns:1.15fr 1fr;gap:6vw;align-items:end;margin-bottom:clamp(48px,9*var(--vh),96px)}
 .ideia h2{font-size:clamp(56px,9vw,172px);margin-left:-.05em}
 .ideia header p+p{margin-top:18px}.ideia header p{max-width:46ch}
 .ideia .lente{aspect-ratio:1280/740}
-.modelo{height:420vh;margin-top:-100vh;margin-top:-100lvh}
-.modelo .preso{display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(24px,4.6vh,48px);padding:clamp(102px,15vh,150px) var(--lado) clamp(44px,8vh,84px)}
+.modelo{height:calc(420*var(--vh));margin-top:calc(-100*var(--vh))}
+.modelo .preso{display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(24px,4.6*var(--vh),48px);padding:clamp(102px,15*var(--vh),150px) var(--lado) calc(clamp(44px,8*var(--vh),84px) + var(--alto) - 100*var(--vh))}
 .modelo header{display:grid;grid-template-columns:auto minmax(270px,1fr);gap:5vw;align-items:end}
 .modelo h2{white-space:nowrap;font-size:clamp(34px,4.7vw,84px)}
 .modelo header p{max-width:50ch;font-size:clamp(15.5px,1.2vw,19px);line-height:1.5}
@@ -156,9 +161,9 @@ figcaption{font-size:15px;margin-top:16px;color:var(--suave)}
 .quadro.foco .valor p{color:var(--texto)}
 .quadro .risco{z-index:3;left:-1px;top:-24px;bottom:-24px;will-change:transform}
 .quadro .risco::before{content:"";position:absolute;right:2px;top:24px;bottom:24px;width:200px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--luz) 26%,transparent))}
-.elogio{height:250vh}
-.elogio .preso{display:grid;grid-template-columns:minmax(0,.62fr) 1.5fr;gap:6vw;align-items:center;padding:90px var(--lado) 13vh}
-.elogio .fotoluz{max-width:420px;max-height:62vh;aspect-ratio:690/862}
+.elogio{height:calc(250*var(--vh))}
+.elogio .preso{display:grid;grid-template-columns:minmax(0,.62fr) 1.5fr;gap:6vw;align-items:center;padding:90px var(--lado) calc(var(--alto) - 87*var(--vh))}
+.elogio .fotoluz{max-width:420px;max-height:calc(62*var(--vh));aspect-ratio:690/862}
 .elogio .lente{height:100%}
 blockquote{font-size:clamp(27px,3.7vw,66px);font-stretch:108%;line-height:1.16;letter-spacing:-.04em;font-weight:380}
 blockquote span{opacity:.16}
@@ -167,7 +172,7 @@ cite{display:block;font-style:normal;font-size:17px;font-stretch:100%;line-heigh
 .verpost:hover{color:var(--luz)}
 
 /* CALEX: o que o grupo propôs criar é o que acende */
-.calex{position:relative;padding:clamp(100px,18vh,190px) var(--lado) clamp(110px,20vh,210px);display:grid;grid-template-columns:1fr 1.25fr;gap:7vw;align-items:center}
+.calex{position:relative;padding:clamp(100px,18*var(--vh),190px) var(--lado) clamp(110px,20*var(--vh),210px);display:grid;grid-template-columns:1fr 1.25fr;gap:7vw;align-items:center}
 .calex::before{content:"";position:absolute;inset:0;background:radial-gradient(46% 56% at 74% 50%,color-mix(in srgb,var(--luz) 20%,transparent),transparent)}
 .calex>*{position:relative}
 .calex p{margin-top:24px;max-width:42ch}
@@ -185,19 +190,19 @@ cite{display:block;font-style:normal;font-size:17px;font-stretch:100%;line-heigh
 .legenda i{flex:none;width:15px;height:15px;border-radius:4px;background:var(--marfim);box-shadow:0 0 14px var(--luz)}
 
 /* formação */
-#formacao{padding:clamp(90px,16vh,170px) calc(var(--lado) - var(--moldura))}
-#formacao header{display:grid;grid-template-columns:1.5fr 1fr;gap:6vw;align-items:end;margin-bottom:clamp(36px,7vh,76px)}
+#formacao{padding:clamp(90px,16*var(--vh),170px) calc(var(--lado) - var(--moldura))}
+#formacao header{display:grid;grid-template-columns:1.5fr 1fr;gap:6vw;align-items:end;margin-bottom:clamp(36px,7*var(--vh),76px)}
 #formacao ul{display:grid;grid-template-columns:1fr 1fr;column-gap:6vw;border-top:1px solid rgba(15,27,45,.2)}
-#formacao li{list-style:none;display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding:24px 0;border-bottom:1px solid rgba(15,27,45,.14);font-size:clamp(19px,1.75vw,28px);font-stretch:105%;font-weight:420;letter-spacing:-.03em;line-height:1.2}
+#formacao li{overflow-wrap:anywhere;list-style:none;display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding:24px 0;border-bottom:1px solid rgba(15,27,45,.14);font-size:clamp(19px,1.75vw,28px);font-stretch:105%;font-weight:420;letter-spacing:-.03em;line-height:1.2}
 #formacao li span{font-size:16px;font-stretch:100%;color:var(--suave);white-space:nowrap;letter-spacing:0}
 #formacao p{max-width:38ch}
 
 /* avaliações: atrás, o céu de pontos; a luz passa e acende a nota */
-#avaliacoes{position:relative;overflow-x:clip;padding:clamp(120px,20vh,210px) var(--lado) clamp(90px,16vh,170px)}
+#avaliacoes{position:relative;overflow-x:hidden;overflow-x:clip;padding:clamp(120px,20*var(--vh),210px) var(--lado) clamp(90px,16*var(--vh),170px)}
 #avaliacoes::before{content:"";position:absolute;inset:0;background:radial-gradient(42% 52% at 72% 50%,color-mix(in srgb,var(--luz) 17%,transparent),transparent)}
 #avaliacoes>*{position:relative}
-.ditas{margin-bottom:clamp(100px,20vh,210px)}
-.ditas header{display:grid;grid-template-columns:1.5fr 1fr;gap:6vw;align-items:end;margin-bottom:clamp(36px,7vh,76px)}
+.ditas{margin-bottom:clamp(100px,20*var(--vh),210px)}
+.ditas header{display:grid;grid-template-columns:1.5fr 1fr;gap:6vw;align-items:end;margin-bottom:clamp(36px,7*var(--vh),76px)}
 .ditas ul{display:grid;grid-template-columns:1fr 1fr;column-gap:6vw}
 .ditas li{list-style:none;padding:34px 0 44px;border-top:1px solid rgba(180,205,240,.18)}
 .ditas li:only-child{grid-column:1/-1}
@@ -211,7 +216,7 @@ cite{display:block;font-style:normal;font-size:17px;font-stretch:100%;line-heigh
 .astro svg:last-of-type{opacity:0;transform:scale(.4) rotate(-24deg);filter:drop-shadow(0 0 .5em var(--luz)) drop-shadow(0 0 1.6em var(--luz));transition:opacity .25s,transform .25s}
 .nota .astro{font-size:10px}
 .astro.acesa svg:last-of-type{opacity:1;transform:none;transition:opacity .3s calc(var(--i)*95ms),transform .8s var(--sai) calc(var(--i)*95ms)}
-#avaliar{display:grid;grid-template-columns:1fr 1.15fr;gap:7vw;align-items:start;scroll-margin-top:clamp(100px,17vh,170px)}
+#avaliar{display:grid;grid-template-columns:1fr 1.15fr;gap:7vw;align-items:start;scroll-margin-top:clamp(100px,17*var(--vh),170px)}
 #avaliar p{margin-top:24px;max-width:36ch}
 .estrelas{position:relative;display:flex;border:0;max-width:600px;margin-left:calc(min(100%,600px)*-.026)} /* a ponta da primeira estrela na linha do texto */
 .estrelas legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -233,7 +238,7 @@ cite{display:block;font-style:normal;font-size:17px;font-stretch:100%;line-heigh
 #avaliar small{display:block;margin-top:20px;max-width:52ch;color:var(--claro);font-size:14.5px;line-height:1.5}
 
 /* contato: a luz nasce no horizonte */
-#contato{position:relative;min-height:100vh;min-height:100lvh;display:flex;flex-direction:column;align-items:flex-start;padding:clamp(130px,22vh,240px) var(--lado) 46px}
+#contato{position:relative;min-height:calc(100*var(--vh));display:flex;flex-direction:column;align-items:flex-start;padding:clamp(130px,22*var(--vh),240px) var(--lado) 46px}
 #contato .aurora{position:absolute;left:0;right:0;bottom:0;height:74%;opacity:var(--f,0);background:radial-gradient(56% 49% at 60% 50%,color-mix(in srgb,var(--luz) 58%,transparent),color-mix(in srgb,var(--funda) 40%,transparent) 46%,transparent)}
 #contato>*:not(.aurora){position:relative}
 #contato h2{font-size:clamp(44px,7.8vw,150px);max-width:14ch}
@@ -246,28 +251,29 @@ cite{display:block;font-style:normal;font-size:17px;font-stretch:100%;line-heigh
   .ideia .fotoluz{grid-area:1/2}.ideia figcaption{grid-area:1/1;margin:0;max-width:24ch}
 }
 @media (max-width:820px){.topo nav a:not(.ct){display:none}}
-/* celular em pé. A mesma condição está em cenas.js (emPe) */
-@media (max-width:820px) and (orientation:portrait){
+/* celular em pé; até 500px não pergunta a orientação, porque o teclado aberto deixa a janela mais larga que alta. A mesma condição está em cenas.js (emPe). Medida fixa de cena presa leva --p, para a cena caber inteira em celular pequeno.
+   shortcut: tablet em pé (501 a 820px) ainda troca de desenho com o teclado aberto dentro de um aplicativo; guardar a orientação em medirTela se alguém reclamar */
+@media (max-width:500px),(max-width:820px) and (orientation:portrait){
   body{font-size:16.5px}
   h1,h2{font-weight:400}
-  .topo{top:10px;padding-left:20px}
+  .topo{top:calc(10px*var(--p));padding-block:calc(8px*var(--p));padding-left:20px}
   .topo .ct{padding:10px 18px}
-  .hero{height:auto;min-height:100svh;padding:86px 0 30px}
-  .retrato{position:relative;right:auto;bottom:auto;width:auto;height:clamp(220px,calc(100svh - 432px),47svh);margin:0 var(--lado)} /* sobra espaço para o botão aparecer na primeira tela */
+  .hero{height:auto;min-height:calc(100*var(--vh));padding:calc(86px*var(--p)) 0 calc(30px*var(--p))}
+  .retrato{position:relative;right:auto;bottom:auto;width:auto;height:clamp(220px*var(--p),100*var(--vh) - 432px*var(--p),47*var(--vh));margin:0 var(--lado)} /* sobra espaço para o botão aparecer na primeira tela */
   .clarao{width:230%}
   .facho{left:-12%;right:-12%}
   .pessoa{height:146%;-webkit-mask:linear-gradient(#000 48%,transparent 68%);mask:linear-gradient(#000 48%,transparent 68%)}
-  .nome{position:relative;left:auto;bottom:auto;max-width:none;padding:18px var(--lado) 0}
+  .nome{position:relative;left:auto;bottom:auto;max-width:none;padding:calc(18px*var(--p)) var(--lado) 0}
   .nome h1{font-size:16.8vw;font-weight:380}
   .nome p{margin:16px 0 22px;font-size:17px}
   .botao{padding:17px 26px}
-  .piso{left:50%;top:70%;width:170vw;height:64svh}
-  .falas{width:auto;right:var(--lado);top:104px;bottom:auto;height:38svh}
+  .piso{left:50%;top:calc(70*var(--vh));width:170vw;height:calc(64*var(--vh))}
+  .falas{width:auto;right:var(--lado);top:calc(104px*var(--p));height:calc(38*var(--vh))}
   .fala{justify-content:flex-start}
   .fala h2{font-size:clamp(29px,8.3vw,44px);font-stretch:104%}
   .fala p{margin-top:12px}
   .fala .botao{margin-top:18px}
-  .palco{left:50%;top:70%}
+  .palco{left:50%;top:calc(70*var(--vh))}
   #trajetoria{height:auto;padding:100px var(--lado) 110px;overflow:hidden}
   #trajetoria .preso{position:relative;height:auto;overflow:visible}
   #trajetoria h2{position:relative;left:auto;top:auto;margin-bottom:46px}
@@ -290,14 +296,14 @@ cite{display:block;font-style:normal;font-size:17px;font-stretch:100%;line-heigh
   #formacao li{padding:18px 0}
   #avaliacoes{padding-block:90px 80px}.ditas ul{gap:0}.ditas li{padding:28px 0 34px}
   #avaliar{gap:34px;scroll-margin-top:92px}#avaliar p{margin-top:16px}
-  .elogio .preso{grid-template-columns:1fr;align-content:center;gap:26px;padding:80px var(--lado) 18vh}
-  .elogio .fotoluz{width:min(48vw,210px,24svh)}
+  .elogio .preso{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:calc(26px*var(--p));padding:calc(80px*var(--p)) var(--lado) calc(var(--alto) - 82*var(--vh))}
+  .elogio .fotoluz{flex:0 1 auto;min-height:0;height:min(60vw,262px,30*var(--vh))} /* se a frase pedir mais lugar, quem encolhe é a foto */
   cite{margin-top:20px;font-size:16px}
-  .modelo .preso{padding:88px var(--lado) calc(22px + 100lvh - 100svh);gap:16px}
+  .modelo .preso{padding:calc(88px*var(--p)) var(--lado) calc(22px*var(--p) + var(--alto) - 100*var(--vh));gap:calc(16px*var(--p))}
   .modelo header{grid-template-columns:1fr;gap:10px}.modelo h2{font-size:min(33px,8vw)}
   .modelo header p{font-size:15px;line-height:1.42}
-  .quadro{gap:6px;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,.86fr) repeat(4,minmax(0,1fr));grid-template-areas:"val val" "seg rel" "ati can" "rec par" "cus rct"}
-  .bloco{padding:9px 13px;border-radius:12px}.bloco h3{font-size:14px}
+  .quadro{gap:calc(6px*var(--p));grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,.86fr) repeat(4,minmax(0,1fr));grid-template-areas:"val val" "seg rel" "ati can" "rec par" "cus rct"}
+  .bloco{padding:calc(9px*var(--p)) calc(13px*var(--p));border-radius:12px}.bloco h3{font-size:14px}
   .bloco p{margin-top:3px;font-size:13.5px;font-stretch:91%;line-height:1.28}
   .valor p{font-size:18px;margin:4px 0 0}
   .quadro.foco .valor{transform:scale(1.03)}
@@ -307,23 +313,25 @@ cite{display:block;font-style:normal;font-size:17px;font-stretch:100%;line-heigh
   #contato h2{font-size:12.4vw}
 }
 /* celular deitado: a cena presa encolhe para caber entre a barra e o fim da tela */
-@media (orientation:landscape) and (max-height:540px){
+@media (min-width:501px) and (orientation:landscape) and (max-height:540px){
   .topo{top:8px;padding-block:5px}.topo .ct{padding-block:8px}
   .botao{padding:11px 22px;font-size:15px}
   .hero{min-height:0}
-  .retrato{--w:calc((100svh - 74px)*.8)}
-  .nome{bottom:4.5svh}.nome h1{font-size:min(9.7vw,17svh)}
-  .nome p{margin:2svh 0 3.5svh;font-size:14.5px;line-height:1.4}
-  .falas{top:50px}.fala h2{font-size:min(4.7vw,9svh)}
+  .retrato{--w:calc((100*var(--vh) - 74px)*.8)}
+  .nome{bottom:calc(4.5*var(--vh))}.nome h1{font-size:min(9.7vw,17*var(--vh))}
+  .nome p{margin:calc(2*var(--vh)) 0 calc(3.5*var(--vh));font-size:14.5px;line-height:1.4}
+  .falas{top:50px;height:calc(100*var(--vh) - 50px)}.fala h2{font-size:min(4.7vw,9*var(--vh))}
   .fala p{margin-top:10px;font-size:14.5px;line-height:1.45}.fala .botao{margin-top:14px}
   #trajetoria h2{top:68px;font-size:30px}
-  .marco{padding-top:calc(50lvh + 22px)}.marco h3{font-size:20px}.marco p{margin-top:6px;font-size:14px;line-height:1.4}
-  .modelo .preso{padding-block:66px calc(10px + 100lvh - 100svh);gap:8px}.modelo h2{font-size:24px}
+  .marco{padding-top:calc(50*var(--vh) + 22px)}.marco h3{font-size:20px}.marco p{margin-top:6px;font-size:14px;line-height:1.4}
+  .modelo .preso{padding-block:66px calc(10px + var(--alto) - 100*var(--vh));gap:8px}.modelo h2{font-size:24px}
   .quadro{gap:6px}
-  .elogio .preso{padding-block:60px 8vh}blockquote{font-size:min(3.7vw,8svh)}
+  .elogio .preso{padding-block:60px calc(var(--alto) - 92*var(--vh))}blockquote{font-size:min(3.7vw,8*var(--vh))}
   cite{margin-top:10px;font-size:14px}.verpost{margin-top:10px;font-size:15px}
 }
-/* telas baixas (navegador do Instagram, celular deitado): o Canvas precisa caber inteiro */
-@media (max-width:820px) and (max-height:760px),(max-height:540px){.modelo header p{display:none}}
-@media (max-width:820px) and (max-height:620px),(max-height:540px){.bloco{padding:6px 10px}.bloco h3{font-size:13px}.bloco p{margin-top:1px;font-size:12.3px;font-stretch:91%;line-height:1.22}.valor p{font-size:16px}}
+/* telas baixas: o Canvas precisa caber inteiro (.baixa vem de cenas.js, com a altura medida) */
+.baixa .modelo header p{display:none}
+@media (min-width:501px) and (max-height:540px){.bloco{padding:6px 10px}.bloco h3{font-size:13px}.bloco p{margin-top:1px;font-size:12.3px;font-stretch:91%;line-height:1.22}.valor p{font-size:16px}}
+/* celular com navegador desatualizado não conhece color-mix: sem isto a pasta some, a estrela fica preta e o Canvas não acende. Ele também não conhece translate e scale soltos: posição, só com transform ou margem */
+@supports not (color:color-mix(in srgb,red,red)){.pasta{background:var(--funda)}.capa{background:linear-gradient(140deg,#123eb0 8%,#3078f0)}.sombra{background:#0b1f4c}.bloco.aceso{background:#16335c}.astro svg:first-of-type{fill:none}.verpost{border-bottom:1px solid var(--luz)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

@@ -8,7 +8,7 @@ const salta = t => t <= 0 ? 0 : 1 + 2.7 * Math.pow(t - 1, 3) + 1.7 * Math.pow(t 
 const mix = (a, b, t) => a + (b - a) * t;
 const calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
 if (!calmo) addEventListener('click', () => document.documentElement.style.scrollBehavior = 'smooth', {once: true, capture: true});   // só a partir do primeiro clique: quem chega por um link com # cai direto no lugar, sem atravessar a página
-const emPe = matchMedia('(max-width:820px) and (orientation:portrait)'), estreito = () => emPe.matches;   // a mesma condição do estilo.css
+const emPe = matchMedia('(max-width:500px),(max-width:820px) and (orientation:portrait)'), estreito = () => emPe.matches;   // a mesma condição do estilo.css
 
 // ---------- conteúdo: entra sempre como texto, nunca como HTML ----------
 const cria = (tag, classe, ...filhos) => { const e = document.createElement(tag); if (classe) e.className = classe; e.append(...filhos); return e };
@@ -81,14 +81,35 @@ const varre = (el, v) => { el.style.setProperty('--v', v); el.style.setProperty(
 
 // posição de cada folha espalhada: x, y (fração da tela) e giro
 const solta = [[-.10,-.20,-14],[.17,-.10,11],[-.13,.20,8],[.13,.24,-9]];
-const solta2 = [[-.24,-.12,-14],[.26,-.10,11],[-.22,.14,8],[.24,.15,-9]];
+const solta2 = [[-.24,-.10,-14],[.26,-.08,11],[-.22,.14,8],[.24,.15,-9]];
 
 const S = {mesa: $('.mesa'), hero: $('.hero'), serv: $('#servicos'), traj: $('#trajetoria'), ideia: $('.ideia'), modelo: $('.modelo'), elogio: $('.elogio'), calex: $('.calex'), form: $('#formacao'), aval: $('#avaliacoes'), fim: $('#contato')};
+
+// ---------- a tela: medida ao abrir e mantida ----------
+// O navegador de dentro do Instagram muda a altura da janela no meio da leitura (a barra some, o teclado abre). Página que usa vh ou svh se refaz a cada
+// mudança e joga a pessoa para outra parte. Aqui a medida vale do primeiro toque em diante, até o celular girar.
+const raiz = document.documentElement, regua = cria('i', 'regua', 'x'), mede = altura => { regua.style.height = altura; return regua.getBoundingClientRect().height }; document.body.append(regua);
+let livre = true, largura = 0, vista = 0, alto = 0, sobraHero = 0;   // vista: altura em que o conteúdo tem de caber. alto: a maior janela até agora, para o fundo cobrir tudo
+addEventListener('touchstart', () => livre = false, {passive: true});
+function medirTela(){
+  if (raiz.clientWidth !== largura) livre = true;
+  const poe = (nome, valor) => raiz.style.setProperty(nome, valor), letra = mede('auto') / 100, cheia = mede('100vh');
+  alto = livre ? cheia : Math.max(alto, cheia); poe('--alto', alto + 'px');
+  if (livre) {
+    largura = raiz.clientWidth; vista = Math.min(mede('100svh'), innerHeight);   // navegador antigo ignora svh e fica com a medida de cima: vale a altura à vista
+    const p = Math.min(1, ...estreito() ? [largura / 360, vista / 640] : [largura / 740, vista / 320]);   // o desenho cabe em 360x640 em pé e em 740x320 deitado; em tela menor, encolhe junto
+    poe('--vh', vista / 100 + 'px'); poe('--p', p); poe('--k', 1 / letra); poe('--l', p / letra);
+    raiz.classList.toggle('baixa', vista <= (largura <= 820 ? 760 : 540));
+  }
+  sobraHero = Math.max(0, S.hero.offsetHeight - vista); S.hero.style.setProperty('--st', -sobraHero + 'px'); S.mesa.style.height = sobraHero ? `calc(200*var(--vh) + ${sobraHero}px)` : '';   // se a abertura passar da tela, rola essa sobra antes de prender
+}
+const escala = () => estreito() ? Math.min(innerWidth / 640, vista / 1250) : Math.min(innerWidth / 1500, vista / 860);   // tamanho dos papéis
+
 // quanto da cena já passou; ini e fim são telas de folga em que a cena só é revelada ou coberta
-const fase = (el, ini = 0, fim = 0) => { const r = el.getBoundingClientRect(), v = innerHeight; return lim((-r.top - ini * v) / (r.height - v * (1 + ini + fim))) };
-const alvo = {}, atual = {}; let sobraHero = 0;          // em telas muito baixas a abertura passa da tela: rola essa sobra antes de prender
+const fase = (el, ini = 0, fim = 0) => { const r = el.getBoundingClientRect(), v = vista; return lim((-r.top - ini * v) / (r.height - v * (1 + ini + fim))) };
+const alvo = {}, atual = {};
 function medir(){
-  const v = innerHeight, m = estreito();
+  const v = vista, m = estreito();
   alvo.hero = lim((scrollY - sobraHero) / v);
   alvo.papel = fase(S.serv);
   const t = S.traj.getBoundingClientRect();
@@ -105,8 +126,7 @@ const quase = o => Math.max(.004, o);               // nunca some de todo: o nav
 function papelada(p){
   const m = estreito(), monta = suave(faixa(p, .08, .24)), fecha = suave(faixa(p, .80, .90)), capa = suave(faixa(p, .84, .94));
   noite = suave(faixa(p, .10, .20));
-  const esc = m ? Math.min(innerWidth / 640, innerHeight / 1250) : Math.min(innerWidth / 1500, innerHeight / 860);
-  $('.mundo').style.setProperty('--esc', esc);
+  const esc = escala(); $('.mundo').style.setProperty('--esc', esc);
   const passo = (p - .24) / .14;                       // 0..4 enquanto cada folha está em destaque
   const rx = mix(mix(0, 56, monta), 0, fecha), rz = mix(mix(0, -34, monta), -5, fecha), dy = mix(mix(0, mix(135, 25, lim(passo / 3.2)), monta), 0, fecha);   // a pilha sobe aos poucos
   dyPilha = mix(135, 25, lim(passo / 3.2));
@@ -116,7 +136,7 @@ function papelada(p){
     const s = (m ? solta2 : solta)[i], z = mix(mix(0, (3 - i) * 118, monta), (3 - i) * 2 + 2, fecha);
     const foco = monta * (1 - fecha) * (1 - faixa(Math.abs(passo - i - .5), .42, .72));
     const foi = i < 3 ? suave(faixa(passo, i + .84, i + 1.26)) * (1 - faixa(p, .80, .85)) : 0;  // folha já conferida sobe e some
-    f.style.transform = `translate(${s[0] * innerWidth / esc * (1 - monta)}px,${s[1] * innerHeight / esc * (1 - monta)}px) ${base} rotateZ(${s[2] * (1 - monta)}deg) translateZ(${z + foco * 26 + foi * 190}px) translateX(${foco * (m ? 24 : 60)}px)`;
+    f.style.transform = `translate(${s[0] * innerWidth / esc * (1 - monta)}px,${s[1] * vista / esc * (1 - monta)}px) ${base} rotateZ(${s[2] * (1 - monta)}deg) translateZ(${z + foco * 26 + foi * 190}px) translateX(${foco * (m ? 24 : 60)}px)`;
     f.style.opacity = 1 - foi;
     // a luz desce pela folha: acima dela, claro; abaixo, penumbra
     const v = faixa(passo, i + .08, i + .62), [tampa, visto, feixe] = [...f.children].slice(-3), sombra = tampa.firstChild;
@@ -139,7 +159,7 @@ function papelada(p){
 function trajetoria(t){
   const m = estreito(), tr = $('.trilho'), fio = $('.fio'), ponta = m ? t : mix(.10, 1, t);
   const chegou = m ? fio.offsetTop + ponta * fio.offsetHeight : fio.offsetLeft + ponta * fio.offsetWidth;
-  const onde = marcos.map(x => m ? x.offsetTop + 12 : x.offsetLeft + 6), fim = marcos.at(-1);
+  const onde = marcos.map(x => m ? x.offsetTop + 12 : x.offsetLeft + 6), fim = marcos[marcos.length - 1];
   const sobra = Math.max(0, fim.offsetLeft + fim.offsetWidth - innerWidth * .92);   // não usa scrollWidth: o clarão da ponta aumentaria a conta
   const largo = fio.offsetWidth; tr.style.transform = m ? '' : `translateX(${-t * sobra}px)`;
   $('.ponta').style.transform = m ? `translateY(${ponta * fio.offsetHeight}px)` : `translateX(${ponta * largo}px)`; $('.fio i').style.transform = m ? `scaleY(${ponta})` : `scaleX(${ponta})`;
@@ -251,12 +271,12 @@ addEventListener('pointermove', e => { dedo.x = e.clientX; dedo.y = e.clientY; d
 const solta0 = () => dedo.alvo = 0; document.documentElement.addEventListener('mouseleave', solta0); addEventListener('pointercancel', solta0); addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') solta0() });
 let inicio = [];
 function onde(){                                      // em que ponto da rolagem cada forma está completa
-  const topo = el => el.getBoundingClientRect().top + scrollY, v = innerHeight;
+  const topo = el => el.getBoundingClientRect().top + scrollY, v = vista;
   inicio = [[0, 0], [topo(S.serv), 1], [topo(S.traj), 2], [topo(S.modelo) + v, 3], [topo(S.elogio), 4], [topo(S.calex) + v * .1, 3], [topo(S.aval), 6], [topo(S.fim), 5]];
 }
 const nasce = performance.now();
 function desenhar(agora){
-  if (!campo || !campo.pronto()) return; const {gl, u, n} = campo, w = innerWidth, h = innerHeight, m = estreito(), dpr = Math.min(devicePixelRatio || 1, m ? 1.6 : 1.75);
+  if (!campo || !campo.pronto()) return; const {gl, u, n} = campo, w = innerWidth, h = alto, m = estreito(), dpr = Math.min(devicePixelRatio || 1, m ? 1.6 : 1.75);
   if (tela.width !== Math.round(w * dpr) || tela.height !== Math.round(h * dpr)) { tela.width = Math.round(w * dpr); tela.height = Math.round(h * dpr); gl.viewport(0, 0, tela.width, tela.height) }
   if (!cores) lerCores();
   const p = atual.pos; let k = 0; while (k < inicio.length - 1 && p >= inicio[k + 1][0] - h) k++;
@@ -264,7 +284,7 @@ function desenhar(agora){
   const pal = $('.palco').getBoundingClientRect(), pt = $('.ponta').getBoundingClientRect(), qd = $('.quadro').getBoundingClientRect(), v = faixa(atual.quadro, .05, .72), viva = v > 0 && v < 1;
   gl.uniform2f(u.W, w, h); gl.uniform1f(u.dpr, dpr); gl.uniform1f(u.t, calmo ? 4 : (agora - nasce) / 1000);
   gl.uniform1f(u.fa, anda >= 1 ? para : de); gl.uniform1f(u.fb, para); gl.uniform1f(u.m, anda >= 1 ? 0 : anda);
-  gl.uniform2f(u.pc, pal.left, pal.top); gl.uniform1f(u.esc, m ? Math.min(w / 640, h / 1250) : Math.min(w / 1500, h / 860)); gl.uniform1f(u.dy, dyPilha); gl.uniform1f(u.pulso, pulso);
+  gl.uniform2f(u.pc, pal.left, pal.top); gl.uniform1f(u.esc, escala()); gl.uniform1f(u.dy, dyPilha); gl.uniform1f(u.pulso, pulso);
   gl.uniform1f(u.xc, m ? pt.top : pt.left); gl.uniform1f(u.lx, pt.left); gl.uniform1f(u.voz, faixa(atual.cita, .14, .8)); gl.uniform1f(u.cel, m ? 1 : 0); gl.uniform1f(u.lado, m ? .5 : .72);
   gl.uniform2f(u.fx, viva && !m ? qd.left + v * qd.width : -9999, viva && m ? qd.top + v * qd.height : -9999);
   gl.uniform2f(u.dedo, dedo.x, dedo.y); gl.uniform1f(u.da, dedo.a); gl.uniform1f(u.alfa, calmo ? .9 : faixa(agora - campo.desde, 0, 2000));
@@ -293,6 +313,5 @@ function quadro(agora){                                // segue a rolagem com um
 // teclado e leitor de tela: focar o botão do fim dos serviços antes de ele aparecer leva a rolagem até lá
 document.addEventListener('focusin', e => { if (e.target.closest('.fala:not(.on)')) scrollTo({top: S.serv.getBoundingClientRect().top + scrollY + (S.serv.offsetHeight - innerHeight) * .97, behavior: 'instant'}) });
 const acorda = () => { if (!rodando) { rodando = true; antes = performance.now(); requestAnimationFrame(quadro) } };
-const refaz = () => { altura = $('.retrato').offsetHeight; sobraHero = Math.max(0, S.hero.offsetHeight - innerHeight); S.hero.style.setProperty('--st', -sobraHero + 'px'); S.mesa.style.height = sobraHero ? `calc(200lvh + ${sobraHero}px)` : '';
-  onde(); pintado = {}; acorda() };
+const refaz = () => { medirTela(); altura = $('.retrato').offsetHeight; onde(); pintado = {}; acorda() };
 addEventListener('scroll', acorda, {passive: true}); addEventListener('resize', refaz); addEventListener('load', refaz); document.addEventListener('visibilitychange', acorda); document.fonts.ready.then(() => { refaz(); document.documentElement.style.overflowAnchor = 'auto' }); refaz();
