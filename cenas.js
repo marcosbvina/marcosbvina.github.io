@@ -61,10 +61,10 @@ avaliar.addEventListener('submit', async e => {
     const r = await fetch(servico, {method: 'POST', body: JSON.stringify({...d, nota: n}), credentials: 'omit', signal: AbortSignal.timeout?.(20000)});
     if (!(await r.json()).ok) throw new Error('recusada');
     avaliar.classList.add('foi'); sua.inert = true; passaLuz(n);
-    diz('Recebi, obrigado. Assim que eu conferir, sua avaliação aparece aqui.');
+    diz('Avaliação recebida, obrigado. Ela será publicada aqui após a minha verificação.');
   } catch {
-    const a = cria('a', '', 'mande pelo WhatsApp'); a.href = zap(`Avaliação para o site\n${'★'.repeat(n)}${'☆'.repeat(5 - n)} ${n} de 5\n“${d.texto}”\n${d.nome}\nPode mostrar no site.`);
-    diz('Não consegui enviar agora. Tente de novo ou ', a, '.');
+    const a = cria('a', '', 'envie pelo WhatsApp'); a.href = zap(`Avaliação para o site\n${'★'.repeat(n)}${'☆'.repeat(5 - n)} ${n} de 5\n“${d.texto}”\n${d.nome}\nAutorizo a publicação no site.`);
+    diz('Não foi possível enviar agora. Tente novamente ou ', a, '.');
   }
   avaliar.classList.remove('indo');
 });
